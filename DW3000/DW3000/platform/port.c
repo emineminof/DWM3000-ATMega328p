@@ -3,18 +3,28 @@
  *
  * Created: 9/10/2021 1:20:05 PM
  *  Author: Emim Eminof
- */ 
+ */
 
 #include "port.h"
 
+/* The delay functions loop over a constant 1 ms / 1 us delay so that _delay_ms()/_delay_us() always get a
+ * compile-time constant. Passing them a variable (with __DELAY_BACKWARD_COMPATIBLE__) makes avr-libc do the
+ * delay calculation in software floating point at run time, which costs far more than the delay itself.
+ * The loop overhead makes each delay slightly longer than asked, never shorter. */
 void sleepms(uint32_t x)
 {
-	_delay_ms(x); // delay by milliseconds
+	while (x--)
+	{
+		_delay_ms(1); // delay by milliseconds
+	}
 }
 
 int sleepus(uint32_t x)
 {
-	_delay_us(x); // delay by microseconds
+	while (x--)
+	{
+		_delay_us(1); // delay by microseconds
+	}
 	return 0;
 }
 
@@ -35,7 +45,7 @@ void spi_init(void)
 	DDR_SPI &= ~_BV(DD_MISO); // make sure MISO is an input
 	SPCR0 = _BV(SPE)|_BV(MSTR); // Enable SPI functionality and Master SPI mode
 	SPCR0 &= ~_BV(DORD); // set SPI most significant bit first (this is default on ATMEGA328pb)
-	
+	close_spi(); // start with CS high (deselected) so the first transaction gets a clean falling edge
 }
 
 void open_spi(void)
@@ -48,12 +58,11 @@ void close_spi(void)
 	PORTB |= _BV(PORTB2); // set SS pin to HIGH to disable SPI
 }
 
-int spi_tranceiver (uint8_t *data) // send single byte
+uint8_t spi_tranceiver (uint8_t data) // send and receive a single byte
 {
 	SPDR0 = data; // Load data into the buffer
-	sleepus(1);
-	while(!(SPSR0 & _BV(SPIF) )); // Wait until transmission complete
-	
+	while(!(SPSR0 & _BV(SPIF) )); // Wait until transmission complete (no extra delay needed)
+
 	// Return received data
 	return(SPDR0);
 }
@@ -61,16 +70,14 @@ int spi_tranceiver (uint8_t *data) // send single byte
 int readfromspi(uint16_t headerLength, uint8_t *headerBuffer, uint16_t readLength, uint8_t *readBuffer)
 {
 	open_spi(); // we first open the SPI line by setting it to low
-	for(int i=0; i<headerLength; i++) // write our header bytes to selected chip
+	for(uint16_t i=0; i<headerLength; i++) // write our header bytes to selected chip
 	{
 		spi_tranceiver(headerBuffer[i]);
 	}
-	for(int i=0; i<readLength; i++)
+	for(uint16_t i=0; i<readLength; i++)
 	{
 		readBuffer[i] = spi_tranceiver(0x00); // store read byte value in the buffer
-	
 	}
-	sleepus(5); // not sure if this is needed?
 	close_spi(); // close the SPI line by setting it to high
 	return 0;
 }
@@ -78,17 +85,14 @@ int readfromspi(uint16_t headerLength, uint8_t *headerBuffer, uint16_t readLengt
 int writetospi(uint16_t headerLength, uint8_t *headerBuffer, uint16_t bodyLength, uint8_t *bodyBuffer)
 {
 	open_spi(); // we first open the SPI line by setting it to low
-	for(int i=0; i<headerLength; i++) // write our header bytes to selected chip
+	for(uint16_t i=0; i<headerLength; i++) // write our header bytes to selected chip
 	{
-		spi_tranceiver(headerBuffer[i]);	
-		
+		spi_tranceiver(headerBuffer[i]);
 	}
-	for(int i=0; i<bodyLength; i++) // write our body data bytes to the selected chip
+	for(uint16_t i=0; i<bodyLength; i++) // write our body data bytes to the selected chip
 	{
 		spi_tranceiver(bodyBuffer[i]);
-		
 	}
-	sleepus(5); // not sure if this is needed?
 	close_spi(); // close the SPI line by setting it to high
 	return 0;
 }

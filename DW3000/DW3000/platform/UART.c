@@ -14,15 +14,13 @@ void uart_init(void)
 	UBRR0H = UBRRH_VALUE; // these two values are from the setbaud.h macro library
 	UBRR0L = UBRRL_VALUE; //
 
-	/* We do not need double speed UART as far as I am aware
+	// setbaud.h picks double speed (USE_2X) when it gives a closer baud rate; at 115200 baud on a 16 MHz clock it does
+	// (117647 baud, +2.1%, the same setting the Arduino core uses), so the U2X bit must follow it.
 	#if USE_2X
 	UCSR0A |= _BV(U2X0); // sets 2x baud rate to 1 (on)
 	#else
 	UCSR0A &= ~(_BV(U2X0)); // sets 2x baud rate to 0 (off)
 	#endif
-	*/
-	
-	UCSR0A &= ~(_BV(U2X0)); // sets 2x baud rate to 0 (off)
 
 	UCSR0C = _BV(UCSZ01) | _BV(UCSZ00); /* 8-bit data */
 	UCSR0B = _BV(RXEN0) | _BV(TXEN0);   /* Enable RX and TX */

@@ -64,11 +64,17 @@ static uint8_t rx_buffer[RX_BUF_LEN];
 static uint32_t status_reg = 0;
 
 /* Delay between frames, in UWB microseconds. See NOTE 4 below. */
+/* These are lengthened from the Decawave values (900 / 500, chosen for fast 32-bit MCUs) because the ATmega328 needs more time to get from
+ * "frame received" to dwt_starttx(). They are a conservative starting point, not tuned: the "slack" printed after each exchange shows how much
+ * time was left, so they can be reduced. They are paired with the initiator and must stay 200 apart:
+ *   POLL_RX_TO_RESP_TX_DLY_UUS  = initiator POLL_TX_TO_RESP_RX_DLY_UUS + 200
+ *   RESP_TX_TO_FINAL_RX_DLY_UUS = initiator RESP_RX_TO_FINAL_TX_DLY_UUS - 200
+ * The 200 accounts for the frame's air time with this configuration (128-symbol preamble, 6.8 Mbps); it changes if those change. */
 /* This is the delay from Frame RX timestamp to TX reply timestamp used for calculating/setting the DW IC's delayed TX function. This includes the
  * frame length of approximately 190 us with above configuration. */
-#define POLL_RX_TO_RESP_TX_DLY_UUS 900
+#define POLL_RX_TO_RESP_TX_DLY_UUS 3000
 /* This is the delay from the end of the frame transmission to the enable of the receiver, as programmed for the DW IC's wait for response feature. */
-#define RESP_TX_TO_FINAL_RX_DLY_UUS 500
+#define RESP_TX_TO_FINAL_RX_DLY_UUS 2800
 /* Receive final timeout. See NOTE 5 below. */
 #define FINAL_RX_TIMEOUT_UUS 220
 /* Preamble timeout, in multiple of PAC size. See NOTE 6 below. */
@@ -79,9 +85,13 @@ static uint64_t poll_rx_ts;
 static uint64_t resp_tx_ts;
 static uint64_t final_rx_ts;
 
-/* Hold copies of computed time of flight and distance here for reference so that it can be examined at a debug breakpoint. */
-static double tof;
-static double distance;
+/* Hold copies of computed time of flight (device time units) and distance (mm) here for reference so that it can be examined at a debug breakpoint.
+ * Integer maths is used because double is only a 32-bit float on AVR, which loses centimetres in the time-of-flight formula. */
+static int64_t tof_dtu;
+static int32_t distance_mm;
+
+/* Device time units per millisecond: 499.2 MHz x 128 / 1000. distance_mm = tof_dtu * SPEED_OF_LIGHT (m/s) / DWT_TIME_UNITS_PER_MS. */
+#define DWT_TIME_UNITS_PER_MS 63897600LL
 
 /* Values for the PG_DELAY and TX_POWER registers reflect the bandwidth and power of the spectrum at the current
  * temperature. These values can be calibrated prior to taking reference measurements. See NOTE 2 below. */
@@ -169,26 +179,22 @@ int ds_twr_responder(void)
             {
                 dwt_readrxdata(rx_buffer, frame_len, 0);
             }
-			printf("frame received\r\n");
+            /* No printing from here until dwt_starttx(): the UART is far too slow for the response deadline. */
             /* Check that the frame is a poll sent by "DS TWR initiator" example.
              * As the sequence number field of the frame is not relevant, it is cleared to simplify the validation of the frame. */
             rx_buffer[ALL_MSG_SN_IDX] = 0;
             if (memcmp(rx_buffer, rx_poll_msg, ALL_MSG_COMMON_LEN) == 0)
             {
-				printf("frame validated\r\n");
                 uint32_t resp_tx_time;
                 uint8_t ret;
+                int32_t slack; /* time left before the programmed response TX time, in units of 256 device time units (~4 ns) */
 
                 /* Retrieve poll reception timestamp. */
                 poll_rx_ts = get_rx_timestamp_u64();
-				
-				printf("TX STAMP: %" PRIu32 "\n", poll_rx_ts);
 
                 /* Set send time for response. See NOTE 9 below. */
                 resp_tx_time = (poll_rx_ts + (POLL_RX_TO_RESP_TX_DLY_UUS * UUS_TO_DWT_TIME)) >> 8;
                 dwt_setdelayedtrxtime(resp_tx_time);
-				
-				printf("DELAY TX TIME: %" PRIu32 "\n", resp_tx_time);
 
                 /* Set expected delay and timeout for final message reception. See NOTE 4 and 5 below. */
                 dwt_setrxaftertxdelay(RESP_TX_TO_FINAL_RX_DLY_UUS);
@@ -198,31 +204,32 @@ int ds_twr_responder(void)
 
                 /* Write and send the response message. See NOTE 10 below.*/
                 tx_resp_msg[ALL_MSG_SN_IDX] = frame_seq_nb;
-				
+
                 dwt_writetxdata(sizeof(tx_resp_msg), tx_resp_msg, 0); /* Zero offset in TX buffer. */
                 dwt_writetxfctrl(sizeof(tx_resp_msg), 0, 1); /* Zero offset in TX buffer, ranging. */
+
+                /* Read the DW IC's current time (same units as resp_tx_time) to measure how much time was left before the start time. */
+                slack = (int32_t)(resp_tx_time - dwt_readsystimestamphi32());
+
                 ret = dwt_starttx(DWT_START_TX_DELAYED | DWT_RESPONSE_EXPECTED);
 
                 /* If dwt_starttx() returns an error, abandon this ranging exchange and proceed to the next one. See NOTE 11 below. */
                 if (ret == DWT_ERROR)
                 {
-					continue;
+                    /* Safe to print now: this exchange is already abandoned. Slack converted to microseconds (1 us = 63898 DTU). */
+                    printf("response TX LATE, slack %ld us: increase POLL_RX_TO_RESP_TX_DLY_UUS\r\n", (long)(((int64_t)slack * 256) / UUS_TO_DWT_TIME));
+                    continue;
                 }
 
-				printf("Passed RET TX");
-				
                 /* Poll for reception of expected "final" frame or error/timeout. See NOTE 8 below. */
                 while (!((status_reg = dwt_read32bitreg(SYS_STATUS_ID)) & (SYS_STATUS_RXFCG_BIT_MASK | SYS_STATUS_ALL_RX_TO | SYS_STATUS_ALL_RX_ERR)))
                 { };
 
-				printf("Passed poll for final message");
-				
                 /* Increment frame sequence number after transmission of the response message (modulo 256). */
                 frame_seq_nb++;
 
                 if (status_reg & SYS_STATUS_RXFCG_BIT_MASK)
                 {
-					printf("FINAL FRAME RECEIVED\r\n");
                     /* Clear good RX frame event and TX frame sent in the DW IC status register. */
                     dwt_write32bitreg(SYS_STATUS_ID, SYS_STATUS_RXFCG_BIT_MASK | SYS_STATUS_TXFRS_BIT_MASK);
 
@@ -240,8 +247,7 @@ int ds_twr_responder(void)
                     {
                         uint32_t poll_tx_ts, resp_rx_ts, final_tx_ts;
                         uint32_t poll_rx_ts_32, resp_tx_ts_32, final_rx_ts_32;
-                        double Ra, Rb, Da, Db;
-                        int64_t tof_dtu;
+                        int64_t Ra, Rb, Da, Db;
 
                         /* Retrieve response transmission and final reception timestamps. */
                         resp_tx_ts = get_tx_timestamp_u64();
@@ -256,29 +262,33 @@ int ds_twr_responder(void)
                         poll_rx_ts_32 = (uint32_t)poll_rx_ts;
                         resp_tx_ts_32 = (uint32_t)resp_tx_ts;
                         final_rx_ts_32 = (uint32_t)final_rx_ts;
-                        Ra = (double)(resp_rx_ts - poll_tx_ts);
-                        Rb = (double)(final_rx_ts_32 - resp_tx_ts_32);
-                        Da = (double)(final_tx_ts - resp_rx_ts);
-                        Db = (double)(resp_tx_ts_32 - poll_rx_ts_32);
-                        tof_dtu = (int64_t)((Ra * Rb - Da * Db) / (Ra + Rb + Da + Db));
+                        /* Each interval is a few ms, about 2e8 DTU, so the products (~4e16) fit easily in int64 (max ~9.2e18). */
+                        Ra = (int64_t)(uint32_t)(resp_rx_ts - poll_tx_ts);
+                        Rb = (int64_t)(uint32_t)(final_rx_ts_32 - resp_tx_ts_32);
+                        Da = (int64_t)(uint32_t)(final_tx_ts - resp_rx_ts);
+                        Db = (int64_t)(uint32_t)(resp_tx_ts_32 - poll_rx_ts_32);
+                        tof_dtu = (Ra * Rb - Da * Db) / (Ra + Rb + Da + Db);
 
-                        tof = tof_dtu * DWT_TIME_UNITS;
-                        distance = tof * SPEED_OF_LIGHT;
+                        distance_mm = (int32_t)((tof_dtu * (int64_t)SPEED_OF_LIGHT) / DWT_TIME_UNITS_PER_MS);
 
-                        /* Display computed distance on LCD. */
-                        sprintf(dist_str, "DIST: %3.2f m", distance);
-                        printf((unsigned char *)dist_str);
+                        /* Report distance and how much time the response had to spare. */
+                        printf("DIST: %ld mm, response slack %ld us\r\n", (long)distance_mm, (long)(((int64_t)slack * 256) / UUS_TO_DWT_TIME));
 
                         /* as DS-TWR initiator is waiting for RNG_DELAY_MS before next poll transmission
                          * we can add a delay here before RX is re-enabled again
                          */
                         sleepms(RNG_DELAY_MS - 10);  //start couple of ms earlier
                     }
+                    else
+                    {
+                        printf("unexpected frame instead of final\r\n");
+                    }
                 }
                 else
                 {
                     /* Clear RX error/timeout events in the DW IC status register. */
                     dwt_write32bitreg(SYS_STATUS_ID, SYS_STATUS_ALL_RX_TO | SYS_STATUS_ALL_RX_ERR);
+                    printf("no final (status 0x%08lx), response slack %ld us\r\n", (unsigned long)status_reg, (long)(((int64_t)slack * 256) / UUS_TO_DWT_TIME));
                 }
             }
         }

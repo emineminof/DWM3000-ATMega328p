@@ -64,11 +64,17 @@ static uint8_t rx_buffer[RX_BUF_LEN];
 static uint32_t status_reg = 0;
 
 /* Delay between frames, in UWB microseconds. See NOTE 4 below. */
+/* These are lengthened from the Decawave values (700 / 700, chosen for fast 32-bit MCUs) because the ATmega328 needs more time to get from
+ * "frame received" to dwt_starttx(). They are a conservative starting point, not tuned: the "slack" printed after each exchange shows how much
+ * time was left, so they can be reduced. They are paired with the responder and must stay 200 apart:
+ *   POLL_TX_TO_RESP_RX_DLY_UUS  = responder POLL_RX_TO_RESP_TX_DLY_UUS - 200
+ *   RESP_RX_TO_FINAL_TX_DLY_UUS = responder RESP_TX_TO_FINAL_RX_DLY_UUS + 200
+ * The 200 accounts for the frame's air time with this configuration (128-symbol preamble, 6.8 Mbps); it changes if those change. */
 /* This is the delay from the end of the frame transmission to the enable of the receiver, as programmed for the DW IC's wait for response feature. */
-#define POLL_TX_TO_RESP_RX_DLY_UUS 700
+#define POLL_TX_TO_RESP_RX_DLY_UUS 2800
 /* This is the delay from Frame RX timestamp to TX reply timestamp used for calculating/setting the DW IC's delayed TX function. This includes the
  * frame length of approximately 190 us with above configuration. */
-#define RESP_RX_TO_FINAL_TX_DLY_UUS 700
+#define RESP_RX_TO_FINAL_TX_DLY_UUS 3000
 /* Receive response timeout. See NOTE 5 below. */
 #define RESP_RX_TIMEOUT_UUS 300
 /* Preamble timeout, in multiple of PAC size. See NOTE 7 below. */
@@ -147,6 +153,11 @@ int ds_twr_initiator(void)
     /* Loop forever initiating ranging exchanges. */
     while (1)
     {
+        /* Outcome of this exchange, printed only once the exchange is over: printing over the UART in the middle of it would make the
+         * delayed transmission miss its start time. */
+        uint8_t result = 0;   /* 0 = no response, 1 = unexpected frame, 2 = final TX late, 3 = final sent */
+        int32_t slack = 0;    /* time left before the programmed final TX time, in units of 256 device time units (~4 ns) */
+
         /* Write frame data to DW IC and prepare transmission. See NOTE 9 below. */
         tx_poll_msg[ALL_MSG_SN_IDX] = frame_seq_nb;
         dwt_writetxdata(sizeof(tx_poll_msg), tx_poll_msg, 0); /* Zero offset in TX buffer. */
@@ -162,8 +173,6 @@ int ds_twr_initiator(void)
 
         /* Increment frame sequence number after transmission of the poll message (modulo 256). */
         frame_seq_nb++;
-		
-		printf("frame sent from initiator\r\n");
 
         if (status_reg & SYS_STATUS_RXFCG_BIT_MASK)
         {
@@ -178,8 +187,8 @@ int ds_twr_initiator(void)
             {
                 dwt_readrxdata(rx_buffer, frame_len, 0);
             }
-			
-			printf("frame received from Responder\r\n");
+
+            result = 1; /* a frame arrived; becomes 2 or 3 below if it is the expected response */
 
             /* Check that the frame is the expected response from the companion "DS TWR responder" example.
              * As the sequence number field of the frame is not relevant, it is cleared to simplify the validation of the frame. */
@@ -210,11 +219,14 @@ int ds_twr_initiator(void)
                 dwt_writetxdata(sizeof(tx_final_msg), tx_final_msg, 0); /* Zero offset in TX buffer. */
                 dwt_writetxfctrl(sizeof(tx_final_msg)+FCS_LEN, 0, 1); /* Zero offset in TX buffer, ranging bit set. */
 
+                /* Read the DW IC's current time (same units as final_tx_time) to measure how much time was left before the start time. */
+                slack = (int32_t)(final_tx_time - dwt_readsystimestamphi32());
+
                 ret = dwt_starttx(DWT_START_TX_DELAYED);
                 /* If dwt_starttx() returns an error, abandon this ranging exchange and proceed to the next one. See NOTE 13 below. */
+                result = (ret == DWT_SUCCESS) ? 3 : 2;
                 if (ret == DWT_SUCCESS)
                 {
-					printf("DWT_SUCCESS");
                     /* Poll DW IC until TX frame sent event set. See NOTE 10 below. */
                     while (!(dwt_read32bitreg(SYS_STATUS_ID) & SYS_STATUS_TXFRS_BIT_MASK))
                     { };
@@ -231,6 +243,15 @@ int ds_twr_initiator(void)
         {
             /* Clear RX error/timeout events in the DW IC status register. */
             dwt_write32bitreg(SYS_STATUS_ID, SYS_STATUS_ALL_RX_TO | SYS_STATUS_ALL_RX_ERR | SYS_STATUS_TXFRS_BIT_MASK);
+        }
+
+        /* Report the exchange now that it is over. Slack is converted from 256-DTU units to microseconds (1 us = 63898 DTU). */
+        switch (result)
+        {
+            case 0:  printf("no response (status 0x%08lx)\r\n", (unsigned long)status_reg); break;
+            case 1:  printf("unexpected frame received\r\n"); break;
+            case 2:  printf("final TX LATE, slack %ld us: increase RESP_RX_TO_FINAL_TX_DLY_UUS\r\n", (long)(((int64_t)slack * 256) / UUS_TO_DWT_TIME)); break;
+            default: printf("final sent, slack %ld us\r\n", (long)(((int64_t)slack * 256) / UUS_TO_DWT_TIME)); break;
         }
 
         /* Execute a delay between ranging exchanges. */

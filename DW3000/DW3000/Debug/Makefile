@@ -124,70 +124,70 @@ LINKER_SCRIPT_DEP+=
 driver/deca_device_api.o: ../driver/deca_device_api.c
 	@echo Building file: $<
 	@echo Invoking: AVR/GNU C Compiler : 5.4.0
-	$(QUOTE)D:\Program Files\Atmel\Studio\7.0\toolchain\avr8\avr8-gnu-toolchain\bin\avr-gcc.exe$(QUOTE)  -x c -mcall-prologues -funsigned-char -funsigned-bitfields -DF_CPU=16000000UL -DBAUD=9600  -I"D:\Program Files\Atmel\Studio\7.0\Packs\atmel\ATmega_DFP\1.6.364\include" -I".." -I"../platform" -I"../include" -I"../driver" -I"../examples"  -Os -ffunction-sections -fdata-sections -fpack-struct -fshort-enums -Wall -mmcu=atmega328pb -B "D:\Program Files\Atmel\Studio\7.0\Packs\atmel\ATmega_DFP\1.6.364\gcc\dev\atmega328pb" -c -std=gnu99 -MD -MP -MF "$(@:%.o=%.d)" -MT"$(@:%.o=%.d)" -MT"$(@:%.o=%.o)"   -o "$@" "$<" 
+	$(QUOTE)D:\Program Files\Atmel\Studio\7.0\toolchain\avr8\avr8-gnu-toolchain\bin\avr-gcc.exe$(QUOTE)  -x c -mcall-prologues -funsigned-char -funsigned-bitfields -DF_CPU=16000000UL -DBAUD=115200 -DBAUD_TOL=3  -I"D:\Program Files\Atmel\Studio\7.0\Packs\atmel\ATmega_DFP\1.6.364\include" -I".." -I"../platform" -I"../include" -I"../driver" -I"../examples"  -Os -ffunction-sections -fdata-sections -fpack-struct -fshort-enums -Wall -mmcu=atmega328pb -B "D:\Program Files\Atmel\Studio\7.0\Packs\atmel\ATmega_DFP\1.6.364\gcc\dev\atmega328pb" -c -std=gnu99 -MD -MP -MF "$(@:%.o=%.d)" -MT"$(@:%.o=%.d)" -MT"$(@:%.o=%.o)"   -o "$@" "$<" 
 	@echo Finished building: $<
 	
 
 examples/SS_TWR_RESPONDER.o: ../examples/SS_TWR_RESPONDER.c
 	@echo Building file: $<
 	@echo Invoking: AVR/GNU C Compiler : 5.4.0
-	$(QUOTE)D:\Program Files\Atmel\Studio\7.0\toolchain\avr8\avr8-gnu-toolchain\bin\avr-gcc.exe$(QUOTE)  -x c -mcall-prologues -funsigned-char -funsigned-bitfields -DF_CPU=16000000UL -DBAUD=9600  -I"D:\Program Files\Atmel\Studio\7.0\Packs\atmel\ATmega_DFP\1.6.364\include" -I".." -I"../platform" -I"../include" -I"../driver" -I"../examples"  -Os -ffunction-sections -fdata-sections -fpack-struct -fshort-enums -Wall -mmcu=atmega328pb -B "D:\Program Files\Atmel\Studio\7.0\Packs\atmel\ATmega_DFP\1.6.364\gcc\dev\atmega328pb" -c -std=gnu99 -MD -MP -MF "$(@:%.o=%.d)" -MT"$(@:%.o=%.d)" -MT"$(@:%.o=%.o)"   -o "$@" "$<" 
+	$(QUOTE)D:\Program Files\Atmel\Studio\7.0\toolchain\avr8\avr8-gnu-toolchain\bin\avr-gcc.exe$(QUOTE)  -x c -mcall-prologues -funsigned-char -funsigned-bitfields -DF_CPU=16000000UL -DBAUD=115200 -DBAUD_TOL=3  -I"D:\Program Files\Atmel\Studio\7.0\Packs\atmel\ATmega_DFP\1.6.364\include" -I".." -I"../platform" -I"../include" -I"../driver" -I"../examples"  -Os -ffunction-sections -fdata-sections -fpack-struct -fshort-enums -Wall -mmcu=atmega328pb -B "D:\Program Files\Atmel\Studio\7.0\Packs\atmel\ATmega_DFP\1.6.364\gcc\dev\atmega328pb" -c -std=gnu99 -MD -MP -MF "$(@:%.o=%.d)" -MT"$(@:%.o=%.d)" -MT"$(@:%.o=%.o)"   -o "$@" "$<" 
 	@echo Finished building: $<
 	
 
 examples/SS_TWR_INITIATOR.o: ../examples/SS_TWR_INITIATOR.c
 	@echo Building file: $<
 	@echo Invoking: AVR/GNU C Compiler : 5.4.0
-	$(QUOTE)D:\Program Files\Atmel\Studio\7.0\toolchain\avr8\avr8-gnu-toolchain\bin\avr-gcc.exe$(QUOTE)  -x c -mcall-prologues -funsigned-char -funsigned-bitfields -DF_CPU=16000000UL -DBAUD=9600  -I"D:\Program Files\Atmel\Studio\7.0\Packs\atmel\ATmega_DFP\1.6.364\include" -I".." -I"../platform" -I"../include" -I"../driver" -I"../examples"  -Os -ffunction-sections -fdata-sections -fpack-struct -fshort-enums -Wall -mmcu=atmega328pb -B "D:\Program Files\Atmel\Studio\7.0\Packs\atmel\ATmega_DFP\1.6.364\gcc\dev\atmega328pb" -c -std=gnu99 -MD -MP -MF "$(@:%.o=%.d)" -MT"$(@:%.o=%.d)" -MT"$(@:%.o=%.o)"   -o "$@" "$<" 
+	$(QUOTE)D:\Program Files\Atmel\Studio\7.0\toolchain\avr8\avr8-gnu-toolchain\bin\avr-gcc.exe$(QUOTE)  -x c -mcall-prologues -funsigned-char -funsigned-bitfields -DF_CPU=16000000UL -DBAUD=115200 -DBAUD_TOL=3  -I"D:\Program Files\Atmel\Studio\7.0\Packs\atmel\ATmega_DFP\1.6.364\include" -I".." -I"../platform" -I"../include" -I"../driver" -I"../examples"  -Os -ffunction-sections -fdata-sections -fpack-struct -fshort-enums -Wall -mmcu=atmega328pb -B "D:\Program Files\Atmel\Studio\7.0\Packs\atmel\ATmega_DFP\1.6.364\gcc\dev\atmega328pb" -c -std=gnu99 -MD -MP -MF "$(@:%.o=%.d)" -MT"$(@:%.o=%.d)" -MT"$(@:%.o=%.o)"   -o "$@" "$<" 
 	@echo Finished building: $<
 	
 
 examples/simple_rx.o: ../examples/simple_rx.c
 	@echo Building file: $<
 	@echo Invoking: AVR/GNU C Compiler : 5.4.0
-	$(QUOTE)D:\Program Files\Atmel\Studio\7.0\toolchain\avr8\avr8-gnu-toolchain\bin\avr-gcc.exe$(QUOTE)  -x c -mcall-prologues -funsigned-char -funsigned-bitfields -DF_CPU=16000000UL -DBAUD=9600  -I"D:\Program Files\Atmel\Studio\7.0\Packs\atmel\ATmega_DFP\1.6.364\include" -I".." -I"../platform" -I"../include" -I"../driver" -I"../examples"  -Os -ffunction-sections -fdata-sections -fpack-struct -fshort-enums -Wall -mmcu=atmega328pb -B "D:\Program Files\Atmel\Studio\7.0\Packs\atmel\ATmega_DFP\1.6.364\gcc\dev\atmega328pb" -c -std=gnu99 -MD -MP -MF "$(@:%.o=%.d)" -MT"$(@:%.o=%.d)" -MT"$(@:%.o=%.o)"   -o "$@" "$<" 
+	$(QUOTE)D:\Program Files\Atmel\Studio\7.0\toolchain\avr8\avr8-gnu-toolchain\bin\avr-gcc.exe$(QUOTE)  -x c -mcall-prologues -funsigned-char -funsigned-bitfields -DF_CPU=16000000UL -DBAUD=115200 -DBAUD_TOL=3  -I"D:\Program Files\Atmel\Studio\7.0\Packs\atmel\ATmega_DFP\1.6.364\include" -I".." -I"../platform" -I"../include" -I"../driver" -I"../examples"  -Os -ffunction-sections -fdata-sections -fpack-struct -fshort-enums -Wall -mmcu=atmega328pb -B "D:\Program Files\Atmel\Studio\7.0\Packs\atmel\ATmega_DFP\1.6.364\gcc\dev\atmega328pb" -c -std=gnu99 -MD -MP -MF "$(@:%.o=%.d)" -MT"$(@:%.o=%.d)" -MT"$(@:%.o=%.o)"   -o "$@" "$<" 
 	@echo Finished building: $<
 	
 
 examples/simple_tx.o: ../examples/simple_tx.c
 	@echo Building file: $<
 	@echo Invoking: AVR/GNU C Compiler : 5.4.0
-	$(QUOTE)D:\Program Files\Atmel\Studio\7.0\toolchain\avr8\avr8-gnu-toolchain\bin\avr-gcc.exe$(QUOTE)  -x c -mcall-prologues -funsigned-char -funsigned-bitfields -DF_CPU=16000000UL -DBAUD=9600  -I"D:\Program Files\Atmel\Studio\7.0\Packs\atmel\ATmega_DFP\1.6.364\include" -I".." -I"../platform" -I"../include" -I"../driver" -I"../examples"  -Os -ffunction-sections -fdata-sections -fpack-struct -fshort-enums -Wall -mmcu=atmega328pb -B "D:\Program Files\Atmel\Studio\7.0\Packs\atmel\ATmega_DFP\1.6.364\gcc\dev\atmega328pb" -c -std=gnu99 -MD -MP -MF "$(@:%.o=%.d)" -MT"$(@:%.o=%.d)" -MT"$(@:%.o=%.o)"   -o "$@" "$<" 
+	$(QUOTE)D:\Program Files\Atmel\Studio\7.0\toolchain\avr8\avr8-gnu-toolchain\bin\avr-gcc.exe$(QUOTE)  -x c -mcall-prologues -funsigned-char -funsigned-bitfields -DF_CPU=16000000UL -DBAUD=115200 -DBAUD_TOL=3  -I"D:\Program Files\Atmel\Studio\7.0\Packs\atmel\ATmega_DFP\1.6.364\include" -I".." -I"../platform" -I"../include" -I"../driver" -I"../examples"  -Os -ffunction-sections -fdata-sections -fpack-struct -fshort-enums -Wall -mmcu=atmega328pb -B "D:\Program Files\Atmel\Studio\7.0\Packs\atmel\ATmega_DFP\1.6.364\gcc\dev\atmega328pb" -c -std=gnu99 -MD -MP -MF "$(@:%.o=%.d)" -MT"$(@:%.o=%.d)" -MT"$(@:%.o=%.o)"   -o "$@" "$<" 
 	@echo Finished building: $<
 	
 
 include/config_options.o: ../include/config_options.c
 	@echo Building file: $<
 	@echo Invoking: AVR/GNU C Compiler : 5.4.0
-	$(QUOTE)D:\Program Files\Atmel\Studio\7.0\toolchain\avr8\avr8-gnu-toolchain\bin\avr-gcc.exe$(QUOTE)  -x c -mcall-prologues -funsigned-char -funsigned-bitfields -DF_CPU=16000000UL -DBAUD=9600  -I"D:\Program Files\Atmel\Studio\7.0\Packs\atmel\ATmega_DFP\1.6.364\include" -I".." -I"../platform" -I"../include" -I"../driver" -I"../examples"  -Os -ffunction-sections -fdata-sections -fpack-struct -fshort-enums -Wall -mmcu=atmega328pb -B "D:\Program Files\Atmel\Studio\7.0\Packs\atmel\ATmega_DFP\1.6.364\gcc\dev\atmega328pb" -c -std=gnu99 -MD -MP -MF "$(@:%.o=%.d)" -MT"$(@:%.o=%.d)" -MT"$(@:%.o=%.o)"   -o "$@" "$<" 
+	$(QUOTE)D:\Program Files\Atmel\Studio\7.0\toolchain\avr8\avr8-gnu-toolchain\bin\avr-gcc.exe$(QUOTE)  -x c -mcall-prologues -funsigned-char -funsigned-bitfields -DF_CPU=16000000UL -DBAUD=115200 -DBAUD_TOL=3  -I"D:\Program Files\Atmel\Studio\7.0\Packs\atmel\ATmega_DFP\1.6.364\include" -I".." -I"../platform" -I"../include" -I"../driver" -I"../examples"  -Os -ffunction-sections -fdata-sections -fpack-struct -fshort-enums -Wall -mmcu=atmega328pb -B "D:\Program Files\Atmel\Studio\7.0\Packs\atmel\ATmega_DFP\1.6.364\gcc\dev\atmega328pb" -c -std=gnu99 -MD -MP -MF "$(@:%.o=%.d)" -MT"$(@:%.o=%.d)" -MT"$(@:%.o=%.o)"   -o "$@" "$<" 
 	@echo Finished building: $<
 	
 
 include/shared_functions.o: ../include/shared_functions.c
 	@echo Building file: $<
 	@echo Invoking: AVR/GNU C Compiler : 5.4.0
-	$(QUOTE)D:\Program Files\Atmel\Studio\7.0\toolchain\avr8\avr8-gnu-toolchain\bin\avr-gcc.exe$(QUOTE)  -x c -mcall-prologues -funsigned-char -funsigned-bitfields -DF_CPU=16000000UL -DBAUD=9600  -I"D:\Program Files\Atmel\Studio\7.0\Packs\atmel\ATmega_DFP\1.6.364\include" -I".." -I"../platform" -I"../include" -I"../driver" -I"../examples"  -Os -ffunction-sections -fdata-sections -fpack-struct -fshort-enums -Wall -mmcu=atmega328pb -B "D:\Program Files\Atmel\Studio\7.0\Packs\atmel\ATmega_DFP\1.6.364\gcc\dev\atmega328pb" -c -std=gnu99 -MD -MP -MF "$(@:%.o=%.d)" -MT"$(@:%.o=%.d)" -MT"$(@:%.o=%.o)"   -o "$@" "$<" 
+	$(QUOTE)D:\Program Files\Atmel\Studio\7.0\toolchain\avr8\avr8-gnu-toolchain\bin\avr-gcc.exe$(QUOTE)  -x c -mcall-prologues -funsigned-char -funsigned-bitfields -DF_CPU=16000000UL -DBAUD=115200 -DBAUD_TOL=3  -I"D:\Program Files\Atmel\Studio\7.0\Packs\atmel\ATmega_DFP\1.6.364\include" -I".." -I"../platform" -I"../include" -I"../driver" -I"../examples"  -Os -ffunction-sections -fdata-sections -fpack-struct -fshort-enums -Wall -mmcu=atmega328pb -B "D:\Program Files\Atmel\Studio\7.0\Packs\atmel\ATmega_DFP\1.6.364\gcc\dev\atmega328pb" -c -std=gnu99 -MD -MP -MF "$(@:%.o=%.d)" -MT"$(@:%.o=%.d)" -MT"$(@:%.o=%.o)"   -o "$@" "$<" 
 	@echo Finished building: $<
 	
 
 ./main.o: .././main.c
 	@echo Building file: $<
 	@echo Invoking: AVR/GNU C Compiler : 5.4.0
-	$(QUOTE)D:\Program Files\Atmel\Studio\7.0\toolchain\avr8\avr8-gnu-toolchain\bin\avr-gcc.exe$(QUOTE)  -x c -mcall-prologues -funsigned-char -funsigned-bitfields -DF_CPU=16000000UL -DBAUD=9600  -I"D:\Program Files\Atmel\Studio\7.0\Packs\atmel\ATmega_DFP\1.6.364\include" -I".." -I"../platform" -I"../include" -I"../driver" -I"../examples"  -Os -ffunction-sections -fdata-sections -fpack-struct -fshort-enums -Wall -mmcu=atmega328pb -B "D:\Program Files\Atmel\Studio\7.0\Packs\atmel\ATmega_DFP\1.6.364\gcc\dev\atmega328pb" -c -std=gnu99 -MD -MP -MF "$(@:%.o=%.d)" -MT"$(@:%.o=%.d)" -MT"$(@:%.o=%.o)"   -o "$@" "$<" 
+	$(QUOTE)D:\Program Files\Atmel\Studio\7.0\toolchain\avr8\avr8-gnu-toolchain\bin\avr-gcc.exe$(QUOTE)  -x c -mcall-prologues -funsigned-char -funsigned-bitfields -DF_CPU=16000000UL -DBAUD=115200 -DBAUD_TOL=3  -I"D:\Program Files\Atmel\Studio\7.0\Packs\atmel\ATmega_DFP\1.6.364\include" -I".." -I"../platform" -I"../include" -I"../driver" -I"../examples"  -Os -ffunction-sections -fdata-sections -fpack-struct -fshort-enums -Wall -mmcu=atmega328pb -B "D:\Program Files\Atmel\Studio\7.0\Packs\atmel\ATmega_DFP\1.6.364\gcc\dev\atmega328pb" -c -std=gnu99 -MD -MP -MF "$(@:%.o=%.d)" -MT"$(@:%.o=%.d)" -MT"$(@:%.o=%.o)"   -o "$@" "$<" 
 	@echo Finished building: $<
 	
 
 platform/port.o: ../platform/port.c
 	@echo Building file: $<
 	@echo Invoking: AVR/GNU C Compiler : 5.4.0
-	$(QUOTE)D:\Program Files\Atmel\Studio\7.0\toolchain\avr8\avr8-gnu-toolchain\bin\avr-gcc.exe$(QUOTE)  -x c -mcall-prologues -funsigned-char -funsigned-bitfields -DF_CPU=16000000UL -DBAUD=9600  -I"D:\Program Files\Atmel\Studio\7.0\Packs\atmel\ATmega_DFP\1.6.364\include" -I".." -I"../platform" -I"../include" -I"../driver" -I"../examples"  -Os -ffunction-sections -fdata-sections -fpack-struct -fshort-enums -Wall -mmcu=atmega328pb -B "D:\Program Files\Atmel\Studio\7.0\Packs\atmel\ATmega_DFP\1.6.364\gcc\dev\atmega328pb" -c -std=gnu99 -MD -MP -MF "$(@:%.o=%.d)" -MT"$(@:%.o=%.d)" -MT"$(@:%.o=%.o)"   -o "$@" "$<" 
+	$(QUOTE)D:\Program Files\Atmel\Studio\7.0\toolchain\avr8\avr8-gnu-toolchain\bin\avr-gcc.exe$(QUOTE)  -x c -mcall-prologues -funsigned-char -funsigned-bitfields -DF_CPU=16000000UL -DBAUD=115200 -DBAUD_TOL=3  -I"D:\Program Files\Atmel\Studio\7.0\Packs\atmel\ATmega_DFP\1.6.364\include" -I".." -I"../platform" -I"../include" -I"../driver" -I"../examples"  -Os -ffunction-sections -fdata-sections -fpack-struct -fshort-enums -Wall -mmcu=atmega328pb -B "D:\Program Files\Atmel\Studio\7.0\Packs\atmel\ATmega_DFP\1.6.364\gcc\dev\atmega328pb" -c -std=gnu99 -MD -MP -MF "$(@:%.o=%.d)" -MT"$(@:%.o=%.d)" -MT"$(@:%.o=%.o)"   -o "$@" "$<" 
 	@echo Finished building: $<
 	
 
 platform/UART.o: ../platform/UART.c
 	@echo Building file: $<
 	@echo Invoking: AVR/GNU C Compiler : 5.4.0
-	$(QUOTE)D:\Program Files\Atmel\Studio\7.0\toolchain\avr8\avr8-gnu-toolchain\bin\avr-gcc.exe$(QUOTE)  -x c -mcall-prologues -funsigned-char -funsigned-bitfields -DF_CPU=16000000UL -DBAUD=9600  -I"D:\Program Files\Atmel\Studio\7.0\Packs\atmel\ATmega_DFP\1.6.364\include" -I".." -I"../platform" -I"../include" -I"../driver" -I"../examples"  -Os -ffunction-sections -fdata-sections -fpack-struct -fshort-enums -Wall -mmcu=atmega328pb -B "D:\Program Files\Atmel\Studio\7.0\Packs\atmel\ATmega_DFP\1.6.364\gcc\dev\atmega328pb" -c -std=gnu99 -MD -MP -MF "$(@:%.o=%.d)" -MT"$(@:%.o=%.d)" -MT"$(@:%.o=%.o)"   -o "$@" "$<" 
+	$(QUOTE)D:\Program Files\Atmel\Studio\7.0\toolchain\avr8\avr8-gnu-toolchain\bin\avr-gcc.exe$(QUOTE)  -x c -mcall-prologues -funsigned-char -funsigned-bitfields -DF_CPU=16000000UL -DBAUD=115200 -DBAUD_TOL=3  -I"D:\Program Files\Atmel\Studio\7.0\Packs\atmel\ATmega_DFP\1.6.364\include" -I".." -I"../platform" -I"../include" -I"../driver" -I"../examples"  -Os -ffunction-sections -fdata-sections -fpack-struct -fshort-enums -Wall -mmcu=atmega328pb -B "D:\Program Files\Atmel\Studio\7.0\Packs\atmel\ATmega_DFP\1.6.364\gcc\dev\atmega328pb" -c -std=gnu99 -MD -MP -MF "$(@:%.o=%.d)" -MT"$(@:%.o=%.d)" -MT"$(@:%.o=%.o)"   -o "$@" "$<" 
 	@echo Finished building: $<
 	
 

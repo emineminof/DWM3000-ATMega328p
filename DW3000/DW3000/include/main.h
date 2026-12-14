@@ -10,10 +10,12 @@
 #define MAIN_H_
 
 #include <avr/io.h> // all the standard AVR functions
-#define __DELAY_BACKWARD_COMPATIBLE__ // this enables uint32 to be used in sleep functions
+// __DELAY_BACKWARD_COMPATIBLE__ removed: it made every variable-length delay do software floating-point
+// math at run time. sleepms()/sleepus() in port.c now loop over constant 1 ms / 1 us delays instead.
 #include <util/delay.h>
 #include <util/setbaud.h> // header for macros that calculate baud rates
 #include <stdio.h>
+#include <string.h> // memset, memcmp
 #include <inttypes.h>
 #include "UART.h"
 #include "port.h"
