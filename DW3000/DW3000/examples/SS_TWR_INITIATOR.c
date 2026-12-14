@@ -66,12 +66,13 @@ static uint32_t status_reg = 0;
 /* Delay between frames, in UWB microseconds. See NOTE 4 below. */
 /* These are lengthened from the Decawave values (700 / 700, chosen for fast 32-bit MCUs) because the ATmega328 needs more time to get from
  * "frame received" to dwt_starttx(). They are a conservative starting point, not tuned: the "slack" printed after each exchange shows how much
- * time was left, so they can be reduced. They are paired with the responder and must stay 200 apart:
- *   POLL_TX_TO_RESP_RX_DLY_UUS  = responder POLL_RX_TO_RESP_TX_DLY_UUS - 200
- *   RESP_RX_TO_FINAL_TX_DLY_UUS = responder RESP_TX_TO_FINAL_RX_DLY_UUS + 200
- * The 200 accounts for the frame's air time with this configuration (128-symbol preamble, 6.8 Mbps); it changes if those change. */
+ * time was left, so they can be reduced. A delayed-TX delay (x UUS_TO_DWT_TIME = 63898 DTU) counts in 1 us, a receiver-on delay
+ * (dwt_setrxaftertxdelay) in 1.0256 us. Keep each receiver-on delay about 185 us (real time) shorter than the delayed-TX delay on the
+ * other board, as Decawave's 900/700 and 700/500 are: receiver-on = (delayed-TX - 185) / 1.0256, so 3000 -> 2745. The 185 us covers
+ * the reply's preamble and SFD (about 138 us), the end of the frame before it (about 40 us) and a few us of margin with this
+ * configuration (128-symbol preamble, 6.8 Mbps); it changes if those change. */
 /* This is the delay from the end of the frame transmission to the enable of the receiver, as programmed for the DW IC's wait for response feature. */
-#define POLL_TX_TO_RESP_RX_DLY_UUS 2800
+#define POLL_TX_TO_RESP_RX_DLY_UUS 2745
 /* This is the delay from Frame RX timestamp to TX reply timestamp used for calculating/setting the DW IC's delayed TX function. This includes the
  * frame length of approximately 190 us with above configuration. */
 #define RESP_RX_TO_FINAL_TX_DLY_UUS 3000
@@ -196,7 +197,7 @@ int ds_twr_initiator(void)
             if (memcmp(rx_buffer, rx_resp_msg, ALL_MSG_COMMON_LEN) == 0)
             {
                 uint32_t final_tx_time;
-                uint8_t ret;
+                int ret; /* dwt_starttx() returns int; DWT_ERROR is -1, which a uint8_t never equals */
 
                 /* Retrieve poll transmission and response reception timestamp. */
                 poll_tx_ts = get_tx_timestamp_u64();

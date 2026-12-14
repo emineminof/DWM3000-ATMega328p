@@ -66,15 +66,16 @@ static uint32_t status_reg = 0;
 /* Delay between frames, in UWB microseconds. See NOTE 4 below. */
 /* These are lengthened from the Decawave values (900 / 500, chosen for fast 32-bit MCUs) because the ATmega328 needs more time to get from
  * "frame received" to dwt_starttx(). They are a conservative starting point, not tuned: the "slack" printed after each exchange shows how much
- * time was left, so they can be reduced. They are paired with the initiator and must stay 200 apart:
- *   POLL_RX_TO_RESP_TX_DLY_UUS  = initiator POLL_TX_TO_RESP_RX_DLY_UUS + 200
- *   RESP_TX_TO_FINAL_RX_DLY_UUS = initiator RESP_RX_TO_FINAL_TX_DLY_UUS - 200
- * The 200 accounts for the frame's air time with this configuration (128-symbol preamble, 6.8 Mbps); it changes if those change. */
+ * time was left, so they can be reduced. A delayed-TX delay (x UUS_TO_DWT_TIME = 63898 DTU) counts in 1 us, a receiver-on delay
+ * (dwt_setrxaftertxdelay) in 1.0256 us. Keep each receiver-on delay about 185 us (real time) shorter than the delayed-TX delay on the
+ * other board, as Decawave's 900/700 and 700/500 are: receiver-on = (delayed-TX - 185) / 1.0256, so 3000 -> 2745. The 185 us covers
+ * the reply's preamble and SFD (about 138 us), the end of the frame before it (about 40 us) and a few us of margin with this
+ * configuration (128-symbol preamble, 6.8 Mbps); it changes if those change. */
 /* This is the delay from Frame RX timestamp to TX reply timestamp used for calculating/setting the DW IC's delayed TX function. This includes the
  * frame length of approximately 190 us with above configuration. */
 #define POLL_RX_TO_RESP_TX_DLY_UUS 3000
 /* This is the delay from the end of the frame transmission to the enable of the receiver, as programmed for the DW IC's wait for response feature. */
-#define RESP_TX_TO_FINAL_RX_DLY_UUS 2800
+#define RESP_TX_TO_FINAL_RX_DLY_UUS 2745
 /* Receive final timeout. See NOTE 5 below. */
 #define FINAL_RX_TIMEOUT_UUS 220
 /* Preamble timeout, in multiple of PAC size. See NOTE 6 below. */
@@ -186,7 +187,7 @@ int ds_twr_responder(void)
             if (memcmp(rx_buffer, rx_poll_msg, ALL_MSG_COMMON_LEN) == 0)
             {
                 uint32_t resp_tx_time;
-                uint8_t ret;
+                int ret; /* dwt_starttx() returns int; DWT_ERROR is -1, which a uint8_t never equals */
                 int32_t slack; /* time left before the programmed response TX time, in units of 256 device time units (~4 ns) */
 
                 /* Retrieve poll reception timestamp. */

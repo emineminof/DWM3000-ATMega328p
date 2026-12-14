@@ -10,7 +10,7 @@
 /* The delay functions loop over a constant 1 ms / 1 us delay so that _delay_ms()/_delay_us() always get a
  * compile-time constant. Passing them a variable (with __DELAY_BACKWARD_COMPATIBLE__) makes avr-libc do the
  * delay calculation in software floating point at run time, which costs far more than the delay itself.
- * The loop overhead makes each delay slightly longer than asked, never shorter. */
+ * The loop overhead makes each delay longer than asked, never shorter (sleepus by up to about 2x). */
 void sleepms(uint32_t x)
 {
 	while (x--)
